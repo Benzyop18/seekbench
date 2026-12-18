@@ -1,0 +1,19 @@
+import unittest
+from seekbench import compare
+
+
+class SeekTests(unittest.TestCase):
+    def test_distances(self):
+        rows = compare(40, [70, 10, 50])
+        self.assertEqual(rows["FCFS"]["tracks"], 130)
+        self.assertEqual(rows["LOOK-left"]["tracks"], 90)
+        self.assertEqual(rows["LOOK-right"]["tracks"], 90)
+
+    def test_duplicates(self):
+        rows = compare(20, [10, 20, 20, 30])
+        self.assertEqual(rows["LOOK-right"]["path"], [20, 20, 20, 30, 10])
+        self.assertEqual(rows["LOOK-left"]["path"], [20, 20, 20, 10, 30])
+
+    def test_invalid(self):
+        with self.assertRaises(ValueError):
+            compare(0, [-1])

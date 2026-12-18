@@ -1,0 +1,17 @@
+# SeekBench
+
+Compare how far a disk head moves when serving the same queue in different orders.
+Requires Python 3.10+ and uses only the standard library.
+
+    python seekbench.py 40 70 10 50
+    python seekbench.py 40 70 10 50 --json
+
+The first number is the starting track. The remaining numbers are requests in arrival order.
+FCFS visits 40 → 70 → 10 → 50, moving 130 tracks. LOOK starts in the chosen direction
+and reverses at the last pending request on that side. Both directions take 90 tracks here,
+saving 40 tracks. The table ranks the routes by distance.
+
+This model assumes all requests are available at the start. It measures movement, not elapsed time.
+Use the JSON output for plotting or comparing batches.
+
+Run the tests with `python -m unittest`.

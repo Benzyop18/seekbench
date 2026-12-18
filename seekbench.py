@@ -1,0 +1,41 @@
+"""Compare disk head movement for a single batch of requests."""
+import argparse
+import json
+from itertools import pairwise
+
+
+def compare(head, requests):
+    if head < 0 or any(x < 0 for x in requests):
+        raise ValueError("Track numbers must be nonnegative")
+    low = sorted(x for x in requests if x < head)
+    high = sorted(x for x in requests if x > head)
+    here = [head] * requests.count(head)
+    orders = {
+        "FCFS": requests,
+        "LOOK-left": here + low[::-1] + high,
+        "LOOK-right": here + high + low[::-1],
+    }
+    results = {}
+    for name, order in orders.items():
+        path = [head, *order]
+        distance = sum(abs(a - b) for a, b in pairwise(path))
+        results[name] = {"tracks": distance, "path": path}
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("head", type=int)
+    parser.add_argument("requests", type=int, nargs="+")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    try:
+        results = compare(args.head, args.requests)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.json:
+        print(json.dumps(results))
+    else:
+        for name, row in sorted(results.items(), key=lambda item: item[1]["tracks"]):
+            route = " -> ".join(map(str, row["path"]))
+            print(f"{name:12} {row['tracks']:6} tracks   {route}")
