@@ -14,6 +14,10 @@ class SeekTests(unittest.TestCase):
         self.assertEqual(rows["LOOK-right"]["path"], [20, 20, 20, 30, 10])
         self.assertEqual(rows["LOOK-left"]["path"], [20, 20, 20, 10, 30])
 
+    def test_single_pass_requests(self):
+        queue = [10, 20, 20, 30]
+        self.assertEqual(compare(20, iter(queue)), compare(20, queue))
+
     def test_invalid(self):
         with self.assertRaises(ValueError):
             compare(0, [-1])

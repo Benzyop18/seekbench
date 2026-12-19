@@ -5,6 +5,8 @@ from itertools import pairwise
 
 
 def compare(head, requests):
+    """Compare routes for an iterable of requests, including one-shot iterators."""
+    requests = list(requests)
     if head < 0 or any(x < 0 for x in requests):
         raise ValueError("Track numbers must be nonnegative")
     low = sorted(x for x in requests if x < head)
