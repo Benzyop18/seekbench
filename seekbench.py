@@ -29,7 +29,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("head", type=int)
     parser.add_argument("requests", type=int, nargs="+")
-    parser.add_argument("--json", action="store_true")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="print routes as JSON")
+    output.add_argument("--summary", action="store_true", help="show only ranked distances")
     args = parser.parse_args()
     try:
         results = compare(args.head, args.requests)
@@ -39,5 +41,5 @@ if __name__ == "__main__":
         print(json.dumps(results))
     else:
         for name, row in sorted(results.items(), key=lambda item: item[1]["tracks"]):
-            route = " -> ".join(map(str, row["path"]))
-            print(f"{name:12} {row['tracks']:6} tracks   {route}")
+            route = "" if args.summary else "   " + " -> ".join(map(str, row["path"]))
+            print(f"{name:12} {row['tracks']:6} tracks{route}")

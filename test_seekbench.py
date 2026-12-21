@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import unittest
 from seekbench import compare
 
@@ -17,6 +19,17 @@ class SeekTests(unittest.TestCase):
     def test_single_pass_requests(self):
         queue = [10, 20, 20, 30]
         self.assertEqual(compare(20, iter(queue)), compare(20, queue))
+
+    def test_summary_ranks_distances_without_paths(self):
+        output = subprocess.check_output(
+            [sys.executable, "-m", "seekbench", "40", "70", "10", "50", "--summary"],
+            text=True,
+        )
+        self.assertEqual(
+            [line.split() for line in output.splitlines()],
+            [["LOOK-left", "90", "tracks"], ["LOOK-right", "90", "tracks"],
+             ["FCFS", "130", "tracks"]],
+        )
 
     def test_invalid(self):
         with self.assertRaises(ValueError):
