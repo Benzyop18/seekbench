@@ -1,6 +1,7 @@
 """Compare disk head movement for a single batch of requests."""
 import argparse
 import json
+import sys
 from itertools import pairwise
 
 
@@ -28,13 +29,16 @@ def compare(head, requests):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("head", type=int)
-    parser.add_argument("requests", type=int, nargs="+")
+    parser.add_argument("requests", nargs="+", help="track numbers or - for standard input")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="print routes as JSON")
     output.add_argument("--summary", action="store_true", help="show only ranked distances")
     args = parser.parse_args()
     try:
-        results = compare(args.head, args.requests)
+        tokens = sys.stdin.read().split() if args.requests == ["-"] else args.requests
+        if not tokens:
+            parser.error("expected at least one track on standard input")
+        results = compare(args.head, map(int, tokens))
     except ValueError as error:
         parser.error(str(error))
     if args.json:

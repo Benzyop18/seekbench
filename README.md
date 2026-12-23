@@ -6,6 +6,11 @@ Requires Python 3.10+ and uses only the standard library.
     python seekbench.py 40 70 10 50
     python seekbench.py 40 70 10 50 --json
 
+Use `-` in place of the queue to read whitespace-separated tracks from standard input.
+The starting track stays on the command line. For example, in PowerShell:
+
+    Get-Content queue.txt | python seekbench.py 40 - --summary
+
 For long queues, add `--summary` to show only the ranked distances without the routes.
 
 The first number is the starting track. The remaining numbers are requests in arrival order.

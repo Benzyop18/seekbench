@@ -31,6 +31,23 @@ class SeekTests(unittest.TestCase):
              ["FCFS", "130", "tracks"]],
         )
 
+    def test_piped_queue_matches_arguments(self):
+        cmd = [sys.executable, "-m", "seekbench", "40"]
+        direct = subprocess.check_output(cmd + ["70", "10", "10", "--json"])
+        piped = subprocess.check_output(cmd + ["-", "--json"], input=b"70 10\n10\n")
+        self.assertEqual(piped, direct)
+
+    def test_invalid_piped_queues(self):
+        for queue in (" ", "12 abc", "10 -1"):
+            with self.subTest(queue=queue):
+                result = subprocess.run(
+                    [sys.executable, "-m", "seekbench", "40", "-"],
+                    input=queue, text=True, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("error:", result.stderr)
+                self.assertEqual(result.stdout, "")
+
     def test_invalid(self):
         with self.assertRaises(ValueError):
             compare(0, [-1])
