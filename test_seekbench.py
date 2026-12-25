@@ -48,6 +48,13 @@ class SeekTests(unittest.TestCase):
                 self.assertIn("error:", result.stderr)
                 self.assertEqual(result.stdout, "")
 
+    def test_summary_matches_full_routes(self):
+        for queue in ([], [5], [5, 8, 9], [4, 1], [2, 5, 8, 2, 9]):
+            with self.subTest(queue=queue):
+                full = compare(5, queue)
+                expected = {k: {"tracks": v["tracks"]} for k, v in full.items()}
+                self.assertEqual(compare(5, iter(queue), summary=True), expected)
+
     def test_invalid(self):
         with self.assertRaises(ValueError):
             compare(0, [-1])

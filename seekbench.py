@@ -5,11 +5,29 @@ import sys
 from itertools import pairwise
 
 
-def compare(head, requests):
-    """Compare routes for an iterable of requests, including one-shot iterators."""
+def compare(head, requests, *, summary=False):
+    """Compare routes for an iterable of requests, omitting paths in summary mode."""
     requests = list(requests)
     if head < 0 or any(x < 0 for x in requests):
         raise ValueError("Track numbers must be nonnegative")
+    if summary:
+        # A LOOK sweep reaches its first extreme, then crosses the request span.
+        first = min(requests, default=head)
+        last = max(requests, default=head)
+        span = last - first
+        fcfs = abs(head - requests[0]) if requests else 0
+        fcfs += sum(abs(a - b) for a, b in pairwise(requests))
+        left = abs(head - first) + span
+        right = abs(head - last) + span
+        if first >= head or last <= head:
+            # With requests on only one side, neither route reverses.
+            left = right = max(last - head, head - first)
+        return {
+            "FCFS": {"tracks": fcfs},
+            "LOOK-left": {"tracks": left},
+            "LOOK-right": {"tracks": right},
+        }
+
     low = sorted(x for x in requests if x < head)
     high = sorted(x for x in requests if x > head)
     here = [head] * requests.count(head)
@@ -38,7 +56,7 @@ if __name__ == "__main__":
         tokens = sys.stdin.read().split() if args.requests == ["-"] else args.requests
         if not tokens:
             parser.error("expected at least one track on standard input")
-        results = compare(args.head, map(int, tokens))
+        results = compare(args.head, map(int, tokens), summary=args.summary)
     except ValueError as error:
         parser.error(str(error))
     if args.json:
